@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Subsea Explorer</title>
+<link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Subsea Explorer"><meta name="theme-color" content="#061426">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="gl"></canvas>
+
+<div id="bar">
+  <img id="logo" src="assets/logo.png" alt="Hellenic Cables">
+  <div class="ttl">SUBSEA EXPLORER</div><div class="sp"></div>
+  <div class="nav">
+    <button class="nb" data-go="map">World map</button>
+    <button class="nb" data-go="fac">Facilities</button>
+    <button class="nb" data-go="films">Films</button>
+    <button class="nb" data-go="earth">Live Earth</button>
+    <button class="nb" data-go="dive">Dive below</button>
+    <button class="nb home" data-go="intro">Home</button>
+  </div>
+</div>
+
+<section class="scr" id="intro">
+  <div class="top"><img src="assets/logo.png" alt=""></div>
+  <div class="title"><h1>SUBSEA <b>EXPLORER</b></h1><div class="sub">HELLENIC CABLES / SUBMARINE POWER &amp; TELECOM PROJECTS</div></div>
+  <div id="callout"><i></i><b></b><span class="mu"></span></div>
+  <div class="stats" id="istats"></div>
+  <div class="touch">TOUCH TO EXPLORE</div>
+</section>
+
+<section class="scr" id="map">
+  <div id="mapwrap"><canvas id="mapc"></canvas><div id="utc"></div>
+    <div class="maptools"><button id="zin">+</button><button id="zout">−</button><button id="zhome" style="font-size:.9rem;letter-spacing:.1em">WORLD</button></div>
+    <div class="maplegend"><div><i style="background:#00d4ff"></i>OFFSHORE WIND</div><div><i style="background:#ffb333"></i>INTERCONNECTOR</div><div><i style="background:#b36bff"></i>OTHER SUBSEA</div><div><span style="color:#ffb333">◆</span> HELLENIC CABLES FACILITY</div></div>
+  </div>
+  <aside id="side"></aside>
+</section>
+
+<section class="scr" id="fac">
+  <div id="facmain"></div>
+  <aside id="facside"></aside>
+</section>
+
+<section class="scr" id="films"><div class="in"><div class="lbl">Film library</div><h1>FILMS &amp; FACILITY VIDEOS</h1><div class="mu">Tap a film to play. Everything is stored on this device — no internet connection needed.</div><div class="fgrid" id="fgrid"></div></div></section>
+
+<section class="scr" id="earth">
+  <div class="ov">
+    <div class="panel" style="pointer-events:auto">
+      <div class="lbl">Live Earth</div>
+      <button class="tg on" id="tpins">PROJECT PINS</button>
+      <button class="tg on" id="tarcs">REACH ARCS</button>
+      <button class="nb" id="edive" style="margin-top:.6rem">Dive below ▼</button>
+    </div>
+    <div id="einfo"></div>
+    <div id="esun"></div>
+    <div id="ehint">DRAG TO ROTATE · PINCH TO ZOOM · TAP A PIN</div>
+  </div>
+</section>
+
+<section class="scr" id="dive">
+  <div class="fx"></div><div class="vig"></div>
+  <div class="ov">
+    <div class="hud"><span class="lbl" id="dproj"></span><div id="dtitle" style="font-size:1rem;letter-spacing:.08em;margin-bottom:.8rem;max-width:20rem;line-height:1.3"></div><span class="lbl">Depth (simulated)</span><b id="ddepth">1,184 m</b><div id="dinfo"></div></div>
+    <div class="ctl" style="pointer-events:auto">
+      <div class="lbl" style="text-align:right">Scene</div><button class="nb dk" data-k="wind">Offshore wind</button><button class="nb dk" data-k="inter">Interconnector</button><button class="nb dk" data-k="under">Telecom / other</button>
+      <button class="tg" id="tflow">POWER FLOW</button>
+      <button class="nb" id="dfollow">Follow ROV</button>
+      <button class="nb home" id="dexit">Surface ▲</button>
+    </div>
+    <div id="ehint" style="position:absolute;left:0;right:0;bottom:1.6rem;text-align:center;font-size:.8rem;letter-spacing:.3em;color:#9fd8ea">DRAG TO LOOK AROUND · PINCH TO ZOOM</div>
+  </div>
+</section>
+
+<div id="player"><div id="pbox"><div id="phead"><span id="ptitle"></span><button id="pfs">FULL SCREEN</button><button id="pclose">✕ CLOSE</button></div><video id="pv" playsinline></video>
+  <div id="pctl"><button id="pplay">PAUSE</button><div id="pseek"><div><i id="pfill" style="width:0"></i></div></div><div id="pt">00:00</div><button id="pmute">SOUND</button></div></div></div>
+<div id="staff"><div class="box"><div class="lbl">Staff menu</div><h3>Exit the exhibit?</h3><p class="mu">This closes Subsea Explorer and returns to the Windows desktop.</p><div class="btns"><button class="btn am" id="sexit">EXIT TO WINDOWS</button><button class="btn" id="scancel">CANCEL</button></div><p class="note" id="shint"></p></div></div>
+<div id="toast"></div>
+<div id="noGL"><div><b>3D graphics are not available on this device.</b><br>Please update the graphics driver or open the app in Microsoft Edge.</div></div>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script src="earth_data.js"></script>
+<script src="earth.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body></html>
