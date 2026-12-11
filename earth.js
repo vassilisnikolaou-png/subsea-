@@ -45,6 +45,7 @@ Earth.resize=function(){
   R.setSize(w,h,false);
   if(G.cam){ G.cam.aspect=w/h; G.cam.updateProjectionMatrix(); }
   if(V.cam){ V.cam.aspect=w/h; V.cam.updateProjectionMatrix(); }
+  if(C.cam){ C.cam.aspect=w/h; C.cam.updateProjectionMatrix(); }
 };
 window.addEventListener('resize',function(){Earth.resize();});
 
@@ -186,17 +187,17 @@ function buildDive(){
   var r=rnd(12345),i;
   V.scene=new THREE.Scene(); V.scene.background=new THREE.Color(0x06384f); V.scene.fog=new THREE.FogExp2(0x06384f,.055);
   V.cam=new THREE.PerspectiveCamera(58,Earth.w/Earth.h,.05,120);
-  V.scene.add(new THREE.HemisphereLight(0x7fd0ee,0x4a4636,.62));
+  V.scene.add(new THREE.HemisphereLight(0x8fd8f2,0x6a5a3c,.78));
   var dl=new THREE.DirectionalLight(0xcdf1ff,.9); dl.position.set(-6,20,8); V.scene.add(dl);
   // seabed
   var seg=150,SZ=130,pg=new THREE.PlaneGeometry(SZ,SZ,seg,seg); pg.rotateX(-Math.PI/2); var pa=pg.attributes.position,col=[];
-  for(i=0;i<pa.count;i++){ var x=pa.getX(i),z=pa.getZ(i),h=terrain(x,z); pa.setY(i,h); var d=Math.abs(z-route(x)),n=.5+.5*Math.sin(x*.9+z*1.7)*Math.sin(z*.6); var b=.74+.22*n-.18*Math.exp(-d*d/2.2); col.push(.50*b,.50*b,.42*b); }
+  for(i=0;i<pa.count;i++){ var x=pa.getX(i),z=pa.getZ(i),h=terrain(x,z); pa.setY(i,h); var d=Math.abs(z-route(x)),n=.5+.5*Math.sin(x*.9+z*1.7)*Math.sin(z*.6); var b=.78+.2*n-.2*Math.exp(-d*d/2.2); var pt=.5+.5*Math.sin(x*.11+Math.sin(z*.09)*2.2)*Math.cos(z*.13+Math.sin(x*.07)*1.7); pt=pt*pt*(3-2*pt); var cr=.66*(1-pt)+.36*pt,cg=.60*(1-pt)+.40*pt,cb=.46*(1-pt)+.36*pt; col.push(cr*b,cg*b,cb*b); }
   pg.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); pg.computeVertexNormals();
   V.caus={value:1}; V.tU={value:0};
   var sbm=new THREE.MeshLambertMaterial({vertexColors:true});
   sbm.onBeforeCompile=function(sh){ sh.uniforms.uT=V.tU; sh.uniforms.uC=V.caus;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform float uT;uniform float uC;').replace('#include <dithering_fragment>','float cA=sin(vWp.x*1.9+uT*.9+sin(vWp.z*1.4+uT*.6)*1.6)*sin(vWp.z*2.1-uT*.8+sin(vWp.x*1.2+uT*.3)*1.4);cA=pow(1.-abs(cA),7.);float cB=sin(vWp.x*3.1-uT*.7+sin(vWp.z*2.4)*1.3)*sin(vWp.z*3.3+uT*.9);cB=pow(1.-abs(cB),9.);gl_FragColor.rgb+=vec3(.30,.62,.72)*(cA*.38+cB*.22)*uC*exp(-vWp.y*.0);\n#include <dithering_fragment>'); };
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;uniform float uT;uniform float uC;').replace('#include <dithering_fragment>','float rpl=.5+.5*sin(vWp.x*6.2+sin(vWp.z*1.7+vWp.x*.4)*2.4+sin(vWp.z*.5)*3.); gl_FragColor.rgb*=.88+.14*rpl;float cA=sin(vWp.x*1.9+uT*.9+sin(vWp.z*1.4+uT*.6)*1.6)*sin(vWp.z*2.1-uT*.8+sin(vWp.x*1.2+uT*.3)*1.4);cA=pow(1.-abs(cA),7.);float cB=sin(vWp.x*3.1-uT*.7+sin(vWp.z*2.4)*1.3)*sin(vWp.z*3.3+uT*.9);cB=pow(1.-abs(cB),9.);gl_FragColor.rgb+=vec3(.30,.62,.72)*(cA*.38+cB*.22)*uC*exp(-vWp.y*.0);\n#include <dithering_fragment>'); };
   V.seabed=new THREE.Mesh(pg,sbm); V.scene.add(V.seabed);
   // cable
   var cp=[]; for(i=-64;i<=64;i+=2){ cp.push(new THREE.Vector3(i,terrain(i,route(i))+.15,route(i))); }
@@ -236,16 +237,50 @@ function buildDive(){
   for(i=0;i<70;i++){ var kx=(r()-.5)*100,kz=(r()-.5)*100; if(Math.abs(kz-route(kx))<1.8) continue; var cnt=3+Math.floor(r()*4); for(var b2=0;b2<cnt;b2++){ var ox=kx+(r()-.5)*.8,oz=kz+(r()-.5)*.8,hgt=1.2+r()*2.2,yb=terrain(ox,oz),ang=r()*6.28,sx=Math.cos(ang),sz=Math.sin(ang),segs=8;
       for(var q=0;q<=segs;q++){ var u=q/segs,wd=.07*(1-u*.8); kp.push(ox-sz*wd,yb+u*hgt,oz+sx*wd, ox+sz*wd,yb+u*hgt,oz-sx*wd); ka.push(u*hgt,u*hgt); var gcol=[.12+.1*u,.4+.2*u,.16]; kc.push(gcol[0],gcol[1],gcol[2],gcol[0],gcol[1],gcol[2]); }
       for(q=0;q<segs;q++){ var a=base+q*2; ki.push(a,a+1,a+2,a+1,a+3,a+2); } base+=(segs+1)*2; } }
+  for(i=0;i<260;i++){ var gx=(r()-.5)*110,gz=(r()-.5)*110; if(Math.abs(gz-route(gx))<1.6) continue; var gn=5+Math.floor(r()*6); for(var b3=0;b3<gn;b3++){ var ox2=gx+(r()-.5)*.5,oz2=gz+(r()-.5)*.5,hg=.35+r()*.55,yb2=terrain(ox2,oz2),an2=r()*6.28,sx2=Math.cos(an2),sz2=Math.sin(an2),sg2=4;
+      for(var q3=0;q3<=sg2;q3++){ var u3=q3/sg2,wd3=.035*(1-u3*.9); kp.push(ox2-sz2*wd3,yb2+u3*hg,oz2+sx2*wd3, ox2+sz2*wd3,yb2+u3*hg,oz2-sx2*wd3); ka.push(u3*hg*1.6,u3*hg*1.6); var c3=[.30+.2*u3,.52+.18*u3,.2]; kc.push(c3[0],c3[1],c3[2],c3[0],c3[1],c3[2]); }
+      for(q3=0;q3<sg2;q3++){ var a3=base+q3*2; ki.push(a3,a3+1,a3+2,a3+1,a3+3,a3+2); } base+=(sg2+1)*2; } }
   var kg=new THREE.BufferGeometry(); kg.setAttribute('position',new THREE.Float32BufferAttribute(kp,3)); kg.setAttribute('color',new THREE.Float32BufferAttribute(kc,3)); kg.setAttribute('aH',new THREE.Float32BufferAttribute(ka,1)); kg.setIndex(ki); kg.computeVertexNormals();
   V.kelpUni={value:0};
   var km=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   km.onBeforeCompile=function(sh){ sh.uniforms.uT=V.kelpUni; sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aH;uniform float uT;').replace('#include <begin_vertex>','vec3 transformed=vec3(position);transformed.x+=sin(uT*1.3+position.z*.7+aH*1.1)*.09*aH;transformed.z+=cos(uT*1.1+position.x*.6+aH)*.07*aH;'); };
   V.scene.add(new THREE.Mesh(kg,km));
+
+  // ---- reef: corals, anemones, starfish, shells, rock outcrops (one merged mesh) + seagrass
+  (function(){
+    var P=[],NO=[],CO=[];
+    function add(geo,mx,col){ var g=geo.index?geo.toNonIndexed():geo; g.applyMatrix4(mx); g.computeVertexNormals(); var a=g.attributes.position,n=g.attributes.normal; for(var q=0;q<a.count;q++){ P.push(a.getX(q),a.getY(q),a.getZ(q)); NO.push(n.getX(q),n.getY(q),n.getZ(q)); var sh=.88+.24*r(); CO.push(col[0]*sh,col[1]*sh,col[2]*sh); } }
+    var M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),Vp=new THREE.Vector3(),Vs=new THREE.Vector3();
+    function mx(x,y,z,rx,ry,rz,sx,sy,sz){ E.set(rx,ry,rz); Q.setFromEuler(E); Vp.set(x,y,z); Vs.set(sx,sy,sz); return M.clone().compose(Vp,Q,Vs); }
+    var pal=[[1,.46,.34],[1,.64,.3],[.92,.38,.62],[.7,.46,1],[.98,.82,.36],[.95,.55,.45]];
+    function branchCoral(x,z,s,col){ var y=terrain(x,z),n=5+Math.floor(r()*5); for(var k=0;k<n;k++){ var h=(.35+r()*.5)*s,tilt=(r()-.3)*.9,az=r()*6.28; var cg=new THREE.CylinderGeometry(.018*s,.05*s,h,6,1); cg.translate(0,h/2,0); add(cg,mx(x+(r()-.5)*.14*s,y-.02,z+(r()-.5)*.14*s,Math.sin(az)*tilt,0,Math.cos(az)*tilt,1,1,1),col);
+        if(r()<.7){ var h2=h*.5,cg2=new THREE.CylinderGeometry(.012*s,.028*s,h2,5,1); cg2.translate(0,h2/2,0); var ax=Math.sin(az)*tilt,az2=Math.cos(az)*tilt; add(cg2,mx(x+Math.sin(az)*h*.5*tilt,y+h*.55,z+Math.cos(az)*h*.5*tilt,ax+(r()-.5)*1.1,0,az2+(r()-.5)*1.1,1,1,1),col); } } }
+    function brainCoral(x,z,s,col){ var y=terrain(x,z); var g=new THREE.SphereGeometry(.3*s,12,7,0,Math.PI*2,0,Math.PI/2); add(g,mx(x,y-.02,z,0,r()*6,0,1,.7,1),col); var g2=new THREE.TorusGeometry(.2*s,.03*s,5,12); add(g2,mx(x,y+.15*s,z,Math.PI/2,0,0,1,1,1),[col[0]*.8,col[1]*.8,col[2]*.8]); }
+    function tableCoral(x,z,s,col){ var y=terrain(x,z); var st=new THREE.CylinderGeometry(.06*s,.09*s,.4*s,7); st.translate(0,.2*s,0); add(st,mx(x,y,z,0,0,0,1,1,1),[.45,.4,.35]); var tp=new THREE.CylinderGeometry(.55*s,.5*s,.07*s,14); add(tp,mx(x,y+.42*s,z,(r()-.5)*.2,0,(r()-.5)*.2,1,1,1),col); }
+    function anemone(x,z,s){ var y=terrain(x,z),base=[.85,.45,.7],tip=[1,.85,.95]; var b=new THREE.CylinderGeometry(.08*s,.1*s,.12*s,8); b.translate(0,.06*s,0); add(b,mx(x,y,z,0,0,0,1,1,1),[.55,.3,.45]); for(var k=0;k<14;k++){ var a=k/14*6.28,rr=.06*s; var tg=new THREE.ConeGeometry(.018*s,.34*s,5); tg.translate(0,.17*s,0); add(tg,mx(x+Math.cos(a)*rr,y+.1*s,z+Math.sin(a)*rr,Math.sin(a)*.55,0,-Math.cos(a)*.55,1,1,1),k%2?base:tip); } }
+    function starfish(x,z,s){ var y=terrain(x,z),col=r()<.5?[1,.5,.25]:[.9,.3,.3],a0=r()*6.28; for(var k=0;k<5;k++){ var a=a0+k/5*6.28; var g=new THREE.ConeGeometry(.035*s,.2*s,5); g.rotateZ(-Math.PI/2); g.translate(.1*s,0,0); add(g,mx(x,y+.03*s,z,0,-a,0,1,.5,1),col); } }
+    function shell(x,z,s){ var y=terrain(x,z); add(new THREE.SphereGeometry(.07*s,8,5,0,Math.PI*2,0,Math.PI/2),mx(x,y,z,0,r()*6,0,1.2,.6,1),[.92,.86,.78]); }
+    function outcrop(x,z,s){ var y=terrain(x,z); for(var k=0;k<4;k++){ var g=new THREE.IcosahedronGeometry(1,1),pa=g.attributes.position; for(var q=0;q<pa.count;q++){ var f=1+.28*Math.sin(pa.getX(q)*2.7+k+x)*Math.cos(pa.getY(q)*3.1+z)+(r()-.5)*.1; pa.setXYZ(q,pa.getX(q)*f*1.2,pa.getY(q)*f*.85,pa.getZ(q)*f); } var sc=s*(.6+r()*.7),ox=(r()-.5)*s*1.3,oz=(r()-.5)*s*1.3; add(g,mx(x+ox,terrain(x+ox,z+oz)+sc*.25,z+oz,0,r()*6,0,sc,sc*.8,sc),[.36+.08*r(),.37+.06*r(),.39+.05*r()]);
+        // moss / growth on top
+        if(r()<.8) add(new THREE.SphereGeometry(sc*.55,8,5,0,Math.PI*2,0,Math.PI/2),mx(x+ox,terrain(x+ox,z+oz)+sc*.55,z+oz,0,0,0,1,.5,1),[.22,.42,.26]); } }
+    function farFromRoute(x,z,m){ return Math.abs(z-route(x))>(m||2.4); }
+    // clusters: reef patches
+    var patches=[[-8,9],[10,-8],[-22,-9],[24,10],[-35,6],[36,-9],[2,13],[-14,-14],[18,-3],[-3,-12],[44,4],[-45,-6]];
+    patches.forEach(function(pc){ var cx=pc[0],cz=pc[1]; if(!farFromRoute(cx,cz,4)) cz=route(cx)+(cz>0?6:-6); outcrop(cx,cz,1.1+r()*.9);
+      var n=16+Math.floor(r()*10); for(var k=0;k<n;k++){ var a=r()*6.28,rr=1+r()*4.2,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr; if(!farFromRoute(x,z)) continue; var c=pal[(r()*pal.length)|0],u=r();
+        if(u<.42) branchCoral(x,z,.8+r()*1.1,c); else if(u<.62) brainCoral(x,z,.8+r()*1.1,[.8+.15*r(),.62,.5]); else if(u<.76) tableCoral(x,z,.7+r()*.8,[.85,.62+.2*r(),.4]); else if(u<.9) anemone(x,z,.8+r()*1.2); else starfish(x,z,1+r()); } });
+    // scattered shells and starfish on the open sand
+    for(i=0;i<60;i++){ var x=(r()-.5)*110,z=(r()-.5)*110; if(!farFromRoute(x,z,1.8)) continue; if(r()<.5) shell(x,z,.8+r()); else starfish(x,z,.8+r()*.8); }
+    var rg=new THREE.BufferGeometry(); rg.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); rg.setAttribute('normal',new THREE.Float32BufferAttribute(NO,3)); rg.setAttribute('color',new THREE.Float32BufferAttribute(CO,3));
+    var reef=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x1a0f0a})); V.scene.add(reef); V.reef=reef;
+  })();
   // fish
   var SP=[
     {n:24,H:.055,W:.032,L:.42,back:[.04,.17,.30],flank:[.62,.80,.90],belly:[.93,.97,.99],fin:[.5,.65,.78],eye:[.02,.02,.03],cx:-4,cy:1.4,cz:-1,rad:3.8,sp:.55,spread:.9},
     {n:16,H:.05,W:.028,L:.46,back:[.03,.26,.26],flank:[.52,.74,.76],belly:[.9,.95,.92],fin:[.35,.55,.55],eye:[.02,.02,.03],cx:6,cy:1.8,cz:3,rad:3.2,sp:-.7,spread:.8},
-    {n:9,H:.085,W:.045,L:.40,back:[.35,.30,.34],flank:[.78,.72,.72],belly:[.95,.9,.88],fin:[.78,.42,.38],eye:[.02,.02,.03],cx:0,cy:1.2,cz:-5,rad:4.4,sp:.4,spread:1.4}];
+    {n:9,H:.085,W:.045,L:.40,back:[.35,.30,.34],flank:[.78,.72,.72],belly:[.95,.9,.88],fin:[.78,.42,.38],eye:[.02,.02,.03],cx:0,cy:1.2,cz:-5,rad:4.4,sp:.4,spread:1.4},
+    {n:14,H:.042,W:.026,L:.24,back:[.95,.72,.08],flank:[1,.86,.2],belly:[1,.96,.62],fin:[.2,.45,.95],eye:[.02,.02,.03],cx:-8,cy:.95,cz:5,rad:2.7,sp:.85,spread:.7},
+    {n:10,H:.06,W:.03,L:.3,back:[.08,.25,.85],flank:[.2,.5,1],belly:[.85,.92,1],fin:[1,.85,.15],eye:[.02,.02,.03],cx:9,cy:1.05,cz:-4,rad:3,sp:-.6,spread:.8}];
   V.fish=[];
   SP.forEach(function(s,si){ var geo=fishGeometry(s.H,s.W,s.L,s),mt=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
     for(var f=0;f<s.n;f++){ var m=new THREE.Mesh(geo,mt); m.rotation.order='YZX'; V.scene.add(m); V.fish.push({m:m,s:s,ph:r()*6.28,o:[(r()-.5)*s.spread*2,(r()-.5)*s.spread*.8,(r()-.5)*s.spread*2],w:5+r()*3,sc:.8+r()*.5}); } });
@@ -263,7 +298,7 @@ function buildDive(){
   var tg=new THREE.BufferGeometry(); tg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(3*24),3)); V.tether=new THREE.Line(tg,new THREE.LineBasicMaterial({color:0x14181d})); V.tether.frustumCulled=false; V.scene.add(V.tether);
   // jellyfish
   V.jelly=[]; var jc=[0x66e0ff,0xc78bff,0x7dffd0,0xff9fd8];
-  for(i=0;i<7;i++){ var jg=new THREE.Group(),col2=jc[i%4]; var bell=new THREE.Mesh(new THREE.SphereGeometry(.34,18,10,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshBasicMaterial({color:col2,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); jg.add(bell);
+  for(i=0;i<0;i++){ var jg=new THREE.Group(),col2=jc[i%4]; var bell=new THREE.Mesh(new THREE.SphereGeometry(.34,18,10,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshBasicMaterial({color:col2,transparent:true,opacity:.34,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); jg.add(bell);
     var core=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:col2,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})); core.position.y=.08; jg.add(core);
     for(var tn=0;tn<9;tn++){ var an=tn/9*6.28,pts=[]; for(var q2=0;q2<=6;q2++) pts.push(new THREE.Vector3(Math.cos(an)*.26*(1-q2*.05),-q2*.17,Math.sin(an)*.26*(1-q2*.05))); var tl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col2,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false})); jg.add(tl); }
     jg.scale.setScalar(.8+r()*.9); V.scene.add(jg); V.jelly.push({g:jg,bell:bell,a:r()*6.28,rad:3+r()*5,h:.9+r()*2.4,sp:.05+r()*.07,ph:r()*6.28}); }
@@ -315,6 +350,136 @@ function tickDive(dt){
 }
 
 /* =================================================================== LOOP */
+/* =================================================================== CABLE CUTAWAY (3D) */
+var C={};
+var CINFO={
+ inter:{title:'HVDC INTERCONNECTOR CABLE',sub:'Single-core, ± 320 kV class (typical)',layers:[
+  {n:'Outer serving',m:'Polypropylene yarn + bitumen',d:'Protects the armour from abrasion and corrosion, and gives the cable its grip during laying.'},
+  {n:'Armour wires',m:'Galvanised steel, helically wound',d:'Carries the tension while the cable is laid and recovered, and protects it from anchors and fishing gear.'},
+  {n:'Bedding',m:'Polypropylene',d:'Cushions the metallic sheath under the armour wires.'},
+  {n:'Metallic sheath',m:'Lead alloy',d:'A radial water barrier. It keeps moisture away from the insulation for decades.'},
+  {n:'Insulation',m:'XLPE or mass-impregnated paper',d:'The thick dielectric layer that keeps hundreds of kilovolts inside the conductor.'},
+  {n:'Conductor',m:'Stranded copper or aluminium',d:'Carries the current. Stranded wires keep the cable flexible and reduce losses.'}]},
+ wind:{title:'OFFSHORE WIND ARRAY CABLE',sub:'Three-core HVAC, 66 kV class (typical)',layers:[
+  {n:'Outer serving',m:'Polypropylene yarn',d:'Abrasion protection and handling grip for installation.'},
+  {n:'Armour wires',m:'Galvanised steel, helically wound',d:'Tension and impact protection for the whole three-core bundle.'},
+  {n:'Bedding',m:'Polypropylene tape',d:'Holds the cores together and cushions them under the armour.'},
+  {n:'Fillers',m:'Polypropylene profiles',d:'Make the bundle round and take the crush load.'},
+  {n:'Insulated core ×3',m:'XLPE + lead / copper-wire screen',d:'One core per electrical phase. Each has its own insulation and screen.'},
+  {n:'Conductor ×3',m:'Stranded copper or aluminium',d:'Carries one phase of the three-phase power from the turbines.'},
+  {n:'Fibre-optic element',m:'Optical fibres in a steel tube',d:'Telecom and temperature sensing, used for turbine control and cable monitoring.'}]},
+ under:{title:'SUBSEA TELECOM CABLE',sub:'Repeatered fibre system (typical)',layers:[
+  {n:'Outer serving',m:'Tarred polypropylene yarn',d:'Protects the armour and makes the cable easier to handle.'},
+  {n:'Armour wires',m:'Galvanised steel',d:'Used in shallow water where fishing and anchors are a risk. Deep-sea sections use light or no armour.'},
+  {n:'Polyethylene sheath',m:'Black PE',d:'Seals the inner structure against seawater and insulates the power-feed tube.'},
+  {n:'Power-feed tube',m:'Copper',d:'Carries the DC current that powers the repeaters along the route.'},
+  {n:'Pressure vault',m:'Steel wires',d:'Take the tension and resist water pressure at depth.'},
+  {n:'Fibre unit',m:'Optical fibres in gel-filled tube',d:'The part that carries the data. Each fibre pair carries terabits per second.'}]}
+};
+function mkMat(c,sp,sh,ex){ return new THREE.MeshPhongMaterial({color:c,specular:sp||0x333333,shininess:sh||30,emissive:0x000000,side:THREE.FrontSide}); }
+var CM={
+ serv:function(){return mkMat(0xb48616,0x332600,12);},
+ steel:function(){return mkMat(0xb7c2ca,0xffffff,90);},
+ pp:function(){return mkMat(0x2a2f35,0x222222,15);},
+ lead:function(){return mkMat(0x8d959d,0xaaaaaa,50);},
+ xlpe:function(){return mkMat(0xe3eaee,0x888888,35);},
+ cu:function(){return mkMat(0xc87533,0xffcc99,70);},
+ black:function(){return mkMat(0x15181c,0x333333,25);},
+ fill:function(){return mkMat(0x3b4148,0x111111,10);}
+};
+function cyl(r,len,m,cap){ var g=new THREE.CylinderGeometry(r,r,len,40,1,!cap); var o=new THREE.Mesh(g,m); o.rotation.z=Math.PI/2; return o; }
+function pipe(ri,ro,x0,x1,m,innerM){
+  var g=new THREE.Group(),len=x1-x0,cx=(x0+x1)/2;
+  var a=cyl(ro,len,m,false); a.position.x=cx; g.add(a);
+  var b=cyl(ri,len,innerM||m,false); b.position.x=cx; b.material=(innerM||m).clone(); b.material.side=THREE.BackSide; g.add(b);
+  [x1,x0].forEach(function(x,i){ var rg=new THREE.Mesh(new THREE.RingGeometry(ri,ro,48),m); rg.rotation.y=i?-Math.PI/2:Math.PI/2; rg.position.x=x+(i?-.001:.001); g.add(rg); });
+  return g;
+}
+function helixWires(n,rm,rw,x0,x1,pitch,m,phase){
+  var g=new THREE.Group();
+  for(var k=0;k<n;k++){
+    var ph0=(k/n)*Math.PI*2+(phase||0),pts=[],S=44;
+    for(var i=0;i<=S;i++){ var x=x0+(x1-x0)*i/S,a=ph0+(x-x0)/pitch*Math.PI*2; pts.push(new THREE.Vector3(x,Math.cos(a)*rm,Math.sin(a)*rm)); }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),S,rw,6,false),m));
+  }
+  return g;
+}
+function strand(rc,x0,x1,m,pitch){ // 19-wire conductor
+  var g=new THREE.Group(),rw=rc/5;
+  var c=cyl(rw,x1-x0,m,true); c.position.x=(x0+x1)/2; g.add(c);
+  g.add(helixWires(6,2*rw,rw*.98,x0,x1,pitch,m,0)); g.add(helixWires(12,4*rw,rw*.98,x0,x1,-pitch*1.4,m,.2));
+  return g;
+}
+function armour(ri,ro,x0,x1,m,pitch){ var rm=(ri+ro)/2,rw=(ro-ri)/2*.97,n=Math.min(44,Math.floor(Math.PI*rm/(rw*1.06))); return helixWires(n,rm,rw,x0,x1,pitch||7,m,0); }
+function buildCable(kind){
+  if(C.root) C.scene.remove(C.root);
+  var root=new THREE.Group(); C.root=root; C.scene.add(root); C.layers=[]; C.kind=kind;
+  var X0=-3.4,info=CINFO[kind].layers;
+  function add(i,grp,ro,x1,anchorX,off){ grp.userData.off=off; root.add(grp); C.layers.push({i:i,g:grp,ro:ro,ax:(i===0?(X0+x1)/2:x1-step/2),x1:x1,mats:[]}); grp.traverse(function(o){ if(o.material&&o.material.emissive) C.layers[C.layers.length-1].mats.push(o.material); }); }
+  var N=info.length,step=1.2; C.step=step; C.cx=(X0+.5+(N-1)*step)/2;
+  if(kind==='inter'){
+    var R=[[1.0,.9],[.9,.74],[.74,.68],[.68,.6],[.6,.3]];
+    var mm=[CM.serv,CM.steel,CM.pp,CM.lead,CM.xlpe];
+    for(var i=0;i<5;i++){ var x1=.5+i*step; var g=(i===1)?armour(R[i][1],R[i][0],X0,x1,CM.steel(),7):pipe(R[i][1],R[i][0],X0,x1,mm[i]()); add(i,g,R[i][0],x1,(X0+x1)/2-.3,i); }
+    var x5=.5+5*step; add(5,strand(.3,X0,x5,CM.cu(),4),.3,x5,x5-1.3,5);
+  } else if(kind==='wind'){
+    add(0,pipe(.9,1.0,X0,.5,CM.serv()),1.0,.5,-1.5,0);
+    add(1,armour(.76,.9,X0,.5+step,CM.steel(),7),.9,.5+step,-3.3,1);
+    add(2,pipe(.7,.76,X0,.5+2*step,CM.pp()),.76,.5+2*step,-.4,2);
+    var f=new THREE.Group(); var fm=CM.fill(); var fc=cyl(.7,.5+3*step-X0,fm,true); fc.position.x=(X0+.5+3*step)/2; f.add(fc); add(3,f,.7,.5+3*step,-4.2,3);
+    var cores=new THREE.Group(),cond=new THREE.Group(),cr=.33,rr=.37;
+    for(var k=0;k<3;k++){ var a=k/3*Math.PI*2+Math.PI/2,y=Math.cos(a)*rr,z=Math.sin(a)*rr; var ci=cyl(cr,.5+4*step-X0,CM.xlpe(),true); ci.position.set((X0+.5+4*step)/2,y,z); cores.add(ci);
+      var sc=strand(.16,X0,.5+5*step,CM.cu(),3); sc.position.set(0,y,z); cond.add(sc); }
+    add(4,cores,.7,.5+4*step,.5+4*step-1.2,4); add(5,cond,.5,.5+5*step,.5+5*step-1.1,5);
+    var fo=new THREE.Group(); var fb=cyl(.1,.5+6*step-X0,mkMat(0x6fd8ff,0xffffff,80),true); fb.position.set((X0+.5+6*step)/2,.0,0); fo.add(fb); add(6,fo,.1,.5+6*step,.5+6*step-.9,6);
+  } else {
+    var R2=[[1.0,.92],[.92,.78],[.78,.64],[.64,.5],[.5,.38]];
+    var mk=[CM.serv,CM.steel,CM.black,CM.cu,CM.steel];
+    for(var j=0;j<5;j++){ var xe=.5+j*step; var gg=(j===1)?armour(R2[j][1],R2[j][0],X0,xe,CM.steel(),7):(j===4?helixWires(14,.44,.06,X0,xe,5,CM.steel(),0):pipe(R2[j][1],R2[j][0],X0,xe,mk[j]())); add(j,gg,R2[j][0],xe,(X0+xe)/2-.3,j); }
+    var xf=.5+5*step,fu=new THREE.Group(); fu.add(pipe(.3,.38,X0,xf,mkMat(0x2b6f87,0x99ddff,60)));
+    var cols=[0xff6b3d,0x3dff8e,0x3da8ff,0xffe23d,0xd13dff,0xffffff,0xff3d6b,0x3dffd8];
+    for(var q=0;q<8;q++){ var an=q/8*Math.PI*2,fc2=cyl(.045,xf-X0,mkMat(cols[q],0xffffff,40),true); fc2.position.set((X0+xf)/2,Math.cos(an)*.2,Math.sin(an)*.2); fu.add(fc2); }
+    add(5,fu,.38,xf,xf-1.1,5);
+  }
+  C.t0=C.clock=0; C.sel=-1; C.explode=0; C.exTarget=0;
+}
+function buildCableScene(){
+  C.scene=new THREE.Scene(); C.cam=new THREE.PerspectiveCamera(34,(Earth.w||16)/(Earth.h||9),.1,200); C.scene.add(C.cam);
+  C.scene.add(new THREE.HemisphereLight(0xbfe6ff,0x08121c,.75));
+  var k=new THREE.DirectionalLight(0xffffff,1.15); k.position.set(4,7,6); C.scene.add(k);
+  var r=new THREE.DirectionalLight(0x58d0ff,.9); r.position.set(-6,2,-6); C.scene.add(r);
+  var a=new THREE.PointLight(0xffb040,.7,40); a.position.set(6,-3,5); C.scene.add(a);
+  var gl=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex(),color:0x1b6a9a,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})); gl.scale.set(24,13,1); gl.position.set(0,0,-8); C.scene.add(gl);
+  var ring=new THREE.Mesh(new THREE.RingGeometry(3.15,3.2,96),new THREE.MeshBasicMaterial({color:0x2a8fb8,transparent:true,opacity:.35,side:THREE.DoubleSide})); ring.rotation.x=Math.PI/2; ring.position.y=-1.9; C.scene.add(ring); C.ring=ring;
+  var ring2=ring.clone(); ring2.scale.setScalar(1.7); ring2.material=ring.material.clone(); ring2.material.opacity=.18; C.scene.add(ring2);
+  C.yaw=-.5; C.pitch=.3; C.dist=15.5; C.free=false; C.idle=0;
+}
+Earth.startCable=function(kind){
+  if(!C.scene) buildCableScene(); Earth.mode='cable'; Earth.resize(); C.cam.aspect=Earth.w/Earth.h; C.cam.updateProjectionMatrix();
+  Earth.setCableKind(kind||'inter'); C.yaw=-.5; C.pitch=.3; C.dist=15.5; C.idle=0;
+};
+Earth.setCableKind=function(k){ buildCable(k); C.t0=0; };
+Earth.cableInfo=function(){ return CINFO[C.kind]; };
+Earth.cableDrag=function(dx,dy){ C.yaw-=dx*.007; C.pitch=Math.max(-.6,Math.min(1.2,C.pitch+dy*.006)); C.idle=0; };
+Earth.cableZoom=function(f){ C.dist=Math.max(5,Math.min(24,C.dist*f)); C.idle=0; };
+Earth.cableExplode=function(b){ C.exTarget=b?1:0; };
+Earth.cableSelect=function(i){ C.sel=i; };
+Earth.cableLabels=function(){ // screen positions of layer anchors
+  if(!C.layers) return []; var out=[],w=Earth.w,h=Earth.h;
+  C.layers.forEach(function(L){ var v=new THREE.Vector3(L.ax,L.ro*.98,0).add(L.g.position).applyMatrix4(C.root.matrixWorld).project(C.cam); out.push({i:L.i,x:(v.x*.5+.5)*w,y:(-v.y*.5+.5)*h}); });
+  return out;
+};
+function tickCable(dt){
+  C.t0+=dt; C.idle+=dt; C.explode+=(C.exTarget-C.explode)*Math.min(1,dt*3.2);
+  if(C.idle>4) C.yaw+=Math.sin(clock*.25)*dt*.12;
+  C.root.position.x=-C.cx-(C.explode*(C.layers.length-1)*.6);
+  C.layers.forEach(function(L,n){ var e=Math.max(0,Math.min(1,(C.t0-.15*n)/1.1)); e=1-Math.pow(1-e,3); L.g.position.x=(1-e)*9+C.explode*(L.i*1.2); var on=(C.sel===L.i); var pu=.5+.5*Math.sin(clock*5); L.mats.forEach(function(m){ if(on) m.emissive.setRGB(0,.12+.14*pu,.2+.18*pu); else m.emissive.setRGB(0,0,0); }); L.g.visible=e>.001; });
+  C.root.updateMatrixWorld(true);
+  var d=C.dist*(1+C.explode*.55),cp=Math.cos(C.pitch);
+  C.cam.position.set(Math.sin(C.yaw)*cp*d,Math.sin(C.pitch)*d,Math.cos(C.yaw)*cp*d); C.cam.lookAt(0,0,0);
+  C.ring.rotation.z=clock*.1;
+}
+
 function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(.05,(now-last)/1000); last=now; clock+=dt;
@@ -332,6 +497,8 @@ function loop(now){
     R.render(G.scene,G.cam);
   } else if(Earth.mode==='dive'){
     tickDive(dt); R.render(V.scene,V.cam);
+  } else if(Earth.mode==='cable'){
+    tickCable(dt); R.render(C.scene,C.cam); if(Earth.onCable) Earth.onCable();
   }
   Earth.frames=(Earth.frames||0)+1; Earth.slow=(Earth.slow||0)*.97+dt*1000*.03; if(Earth.slow>55&&!Earth.liteFx){ Earth.liteFx=true; G.mat.uniforms.fx.value=0; if(V.caus) V.caus.value=0; }
 }

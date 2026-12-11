@@ -15,6 +15,7 @@
     <button class="nb" data-go="fac">Facilities</button>
     <button class="nb" data-go="films">Films</button>
     <button class="nb" data-go="earth">Live Earth</button>
+    <button class="nb" data-go="cable">Cable</button>
     <button class="nb" data-go="dive">Dive below</button>
     <button class="nb home" data-go="intro">Home</button>
   </div>
@@ -57,6 +58,21 @@
   </div>
 </section>
 
+<section class="scr" id="cable">
+  <div class="vig"></div>
+  <div class="ov">
+    <div id="clabels"></div>
+    <div id="cinfo"><div class="lbl" id="ckind"></div><h2 id="ctitle"></h2><div class="mu" id="csub"></div><div id="cdesc"><div class="lbl">Tap a layer name</div><p class="mu">Rotate the cable with your finger and pinch to zoom.</p></div></div>
+    <div class="ctl" style="pointer-events:auto">
+      <div class="lbl" style="text-align:right">Cable type</div>
+      <button class="nb ck" data-k="inter">HVDC interconnector</button><button class="nb ck" data-k="wind">Offshore wind array</button><button class="nb ck" data-k="under">Telecom</button>
+      <button class="tg" id="cexp">EXPLODE LAYERS</button>
+      <button class="nb" id="cdive">Dive below ▼</button>
+    </div>
+    <div class="chint">DRAG TO ROTATE · PINCH TO ZOOM · TAP A LAYER</div>
+  </div>
+</section>
+
 <section class="scr" id="dive">
   <div class="fx"></div><div class="vig"></div>
   <div class="ov">
@@ -65,6 +81,7 @@
       <div class="lbl" style="text-align:right">Scene</div><button class="nb dk" data-k="wind">Offshore wind</button><button class="nb dk" data-k="inter">Interconnector</button><button class="nb dk" data-k="under">Telecom / other</button>
       <button class="tg" id="tflow">POWER FLOW</button>
       <button class="nb" id="dfollow">Follow ROV</button>
+      <button class="nb" id="dcable">Cable cut-away</button>
       <button class="nb home" id="dexit">Surface ▲</button>
     </div>
     <div id="ehint" style="position:absolute;left:0;right:0;bottom:1.6rem;text-align:center;font-size:.8rem;letter-spacing:.3em;color:#9fd8ea">DRAG TO LOOK AROUND · PINCH TO ZOOM</div>
@@ -81,6 +98,13 @@
 <script src="data.js"></script>
 <script src="earth_data.js"></script>
 <script src="earth.js"></script>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
 <script src="app.js"></script>
+<script src="life.js"></script>
+<script src="kb.js"></script>
+<script src="kb_docs.js"></script>
+<script src="kb_custom.js"></script>
+<script src="chat.js"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body></html>
